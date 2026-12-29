@@ -2,6 +2,7 @@
   "name": "chrome-site-grants",
   "version": "0.1.0",
   "description": "Site Grants · 显式限时授权的 Chrome 本地 MCP 服务",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "engines": { "node": ">=22" },
