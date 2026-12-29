@@ -1,0 +1,20 @@
+{
+  "name": "chrome-site-grants",
+  "version": "0.1.0",
+  "description": "Site Grants · 显式限时授权的 Chrome 本地 MCP 服务",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "install:host": "node scripts/install-host.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "start": "node src/mcp.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "^4.2.1"
+  },
+  "devDependencies": { "playwright-core": "1.62.1" }
+}

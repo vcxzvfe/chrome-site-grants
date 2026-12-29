@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>时窗 · Site Grants</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <svg class="logo" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect width="28" height="28" rx="8" fill="#115b52"/>
+      <path d="M6.5 14a7.5 7.5 0 1 1 7.5 7.5M14 9.6V14l3.2 2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M6 18.5h5m-2.5 2.4L11 18.5l-2.5-2.4" stroke="#a6f5c9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>时窗 <small lang="en">Site Grants</small></h1>
+    <span id="connection" role="status">正在连接</span>
+    <button id="reconnect" type="button" class="link" hidden>重连</button>
+  </header>
+
+  <main>
+    <section class="site-panel" aria-labelledby="site">
+      <div class="site-label">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="3" ry="6.5"/><path d="M1.5 8h13"/>
+        </svg>
+        当前网站 <span id="currentGrant"></span>
+      </div>
+      <h2 id="site" dir="ltr">正在获取当前标签页…</h2>
+    </section>
+    <p id="unavailable" class="help" hidden></p>
+    <div id="connectionError" class="help" hidden></div>
+
+    <form id="access" hidden>
+      <details id="related" hidden>
+        <summary>同时授权其他购物网站 <span id="selected"></span></summary>
+        <div id="extras"></div>
+      </details>
+
+      <fieldset>
+        <legend>允许的操作</legend>
+        <div class="options modes">
+          <label><input type="radio" name="mode" value="browse" checked><span>浏览与搜索</span></label>
+          <label><input type="radio" name="mode" value="cart" disabled><span>浏览与加购</span></label>
+        </div>
+        <p id="scope" class="help"></p>
+      </fieldset>
+      <fieldset>
+        <legend>有效期</legend>
+        <div class="options durations">
+          <label><input type="radio" name="duration" value="24h" checked><span>24 小时</span></label>
+          <label><input type="radio" name="duration" value="48h"><span>48 小时</span></label>
+          <label><input type="radio" name="duration" value="72h"><span>72 小时</span></label>
+          <label><input type="radio" name="duration" value="7d"><span>1 周</span></label>
+          <label><input type="radio" name="duration" value="14d"><span>2 周</span></label>
+          <label><input type="radio" name="duration" value="1mo"><span>1 个月</span></label>
+        </div>
+      </fieldset>
+      <button type="submit" id="grant" disabled>授权</button>
+      <p class="help footnote">允许已连接的 MCP 客户端访问所选网站。到期自动失效。</p>
+    </form>
+    <p id="notice" role="status" hidden></p>
+
+    <section id="management" aria-labelledby="grantsTitle">
+      <div class="heading">
+        <h2 id="grantsTitle">有效授权 <span id="count">0</span></h2>
+        <button id="clear" type="button" class="link revoke" hidden>全部撤销</button>
+      </div>
+      <p id="empty" class="help">正在读取授权…</p>
+      <ul id="grants"></ul>
+    </section>
+  </main>
+</body>
+</html>

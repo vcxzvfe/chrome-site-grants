@@ -1,0 +1,12 @@
+{
+  "name": "site-grants-local",
+  "interface": { "displayName": "Site Grants · 本机" },
+  "plugins": [
+    {
+      "name": "site-grants",
+      "source": { "source": "local", "path": "./plugins/site-grants" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

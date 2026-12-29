@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "时窗 · Site Grants",
+  "version": "0.1.0",
+  "minimum_chrome_version": "120",
+  "description": "为本机 MCP 客户端按网站授权，限定时间与操作范围。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz07SUtHaT7J4axxUDPpylhmpquiQ5uy3QGVkm/Q69FGYmiWly8C4843pWaPrIKw5BTFjuU7RhJAgqtTi0LHbBepPmXjbual23cFZXBpRESgToSO9/a7sG8jdlv/MJcRDQyf3+0DNblY7yz9OeSKVkh8UrU0LNQlersQxJr/T8kBQeSZ06pYF2nONVVxqBGkOgj5ygss+EnWKci6soX32f/UXmGxBWv6/3dlrqhWoXBBA8rRMCRiJ7LY9rdfWhQrsifeDov67OUOSF6ECBEmytttDmDQCSK5BZEWxmvk3kVb87Zsm0MyjEPQI+okeLAjadC66pyfOfLcohrXGMeIi2QIDAQAB",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "时窗 · 网站授权",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "alarms",
+    "nativeMessaging"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "incognito": "not_allowed"
+}

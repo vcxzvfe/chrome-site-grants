@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>时窗 · 开始使用</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:#193b34;font:16px/1.65 system-ui,"PingFang SC",sans-serif}
+main{margin:auto;max-width:900px;padding:36px 24px}header,.row{display:flex;gap:12px;align-items:center}
+header{font-weight:650}small{font-weight:400;color:#527069;margin-left:auto}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.02em;margin:.65em 0 .2em}h2{font-size:18px;margin:0}p{margin:.4em 0}
+section{margin-top:22px;background:#fff;border-radius:20px;padding:0 28px;border:1px solid #dce8e1}
+article{padding:22px 0}article+article{border-top:1px solid #e4ede7}
+b{display:inline-block;background:#dff4e7;width:30px;text-align:center;border-radius:50%;font-size:15px;line-height:30px;margin-right:10px}
+.row{justify-content:space-between;background:#edf4f0;border-radius:10px;padding:8px 10px 8px 14px;margin:10px 0;font-size:14px;overflow-wrap:anywhere}
+code{font:14px ui-monospace,monospace;user-select:all}button{cursor:pointer;background:#115b52;color:white;font:inherit;border:none;padding:6px 13px;border-radius:7px;flex:none}button:hover{background:#0c4239}
+footer{font-size:14px;color:#46645b;padding:16px 4px}kbd{border:1px solid #c7d5ce;border-radius:5px;padding:2px 6px}
+@media(max-width:600px){main{padding:18px 12px}section{padding:0 14px}.row{align-items:flex-start;flex-direction:column}code{font-size:12px}}
+</style></head><body><main>
+<header><svg width="34" height="34" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="8" fill="#115b52"/><path d="M6.5 14a7.5 7.5 0 1 1 7.5 7.5M14 9.6V14l3.2 2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M6 18.5h5m-2.5 2.4L11 18.5l-2.5-2.4" stroke="#a6f5c9" stroke-width="1.8" stroke-linecap="round"/></svg>时窗 · Site Grants<small>macOS　/　Chrome</small></header>
+<h1>为常用网站设置一次限时授权</h1>
+<p>沿用当前 Chrome 登录状态。授权可以随时撤销，到期后自动失效。</p>
+<section><article><h2><b>1</b>加载本机扩展</h2>
+<p>在日常 Chrome 地址栏打开下面的地址。开启右上角的「开发者模式」，选择「加载已解压的扩展程序」。</p>
+<div class="row"><code>chrome://extensions/</code><button>复制地址</button></div>
+<p>在文件选择框按 <kbd>⇧⌘G</kbd>，粘贴以下路径，回车并选择这个文件夹。保留文件夹以便今后加载。</p>
+<div class="row"><code>~/Dev/chrome-site-grants/extension</code><button>复制路径</button></div></article>
+<article><h2><b>2</b>选择网站、操作范围和时长</h2>
+<p>打开目标网站，从 Chrome 工具栏的拼图菜单选择「时窗」。确认右上角显示「主机在线」。淘宝可展开「同时授权其他购物网站」，按需勾选搜索、商品、天猫和购物车。</p>
+<p>默认仅浏览。要选规格和加购，请勾选商品页，选「浏览与加购」。可选 24、48、72 小时、1 周、2 周或 1 个月。核对到期时间，点授权并按 Chrome 提示确认。</p></article>
+<article><h2><b>3</b>在新对话中检查连接</h2>
+<p>Claude Code 使用 site-grants。在支持本地会话的 ChatGPT 桌面版或 Codex 中选择「时窗 · Site Grants」。</p>
+<div class="row"><span>只用时窗调用 site_status 和 site_tabs，告诉我授权范围和到期时间，先不要读取网页。</span><button>复制指令</button></div></article></section>
+<footer>授权适用于本机同一系统账户下可连接该服务的所有进程和该域名的普通标签页。可见内容可能进入模型会话。请只授权可信网站。要停止时，在时窗的「有效授权」列表中撤销。客户端和网站仍可能独立要求确认。</footer>
+</main><script>
+for(const button of document.querySelectorAll('button'))button.onclick=async()=>{
+ const target=button.previousElementSibling,label=button.innerText;
+ try{await navigator.clipboard.writeText(target.textContent);button.innerText='已复制'}
+ catch{const range=document.createRange();range.selectNodeContents(target);getSelection().removeAllRanges();getSelection().addRange(range);button.innerText='按 ⌘C'}
+ setTimeout(()=>button.innerText=label,1800)
+}
+</script></body></html>
