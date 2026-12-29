@@ -107,7 +107,8 @@ export async function pageCommand(cmd) {
   const options=filtered.slice(0,60);
   // 真实页面上识别到的常是规格按钮里的文字节点，选中标记在它外层。
   // 一个选项的范围 = 从它往上、还不包含其他选项的那几层；再往上一层就是它所在的规格组。
-  const alone=(node,el)=>!candidates.some(c=>c!==el&&node.contains(c));
+  // 只和带文字的选项比较：按钮里的小图也会被选择器匹配到，但它不是另一个选项。
+  const alone=(node,el)=>!filtered.some(c=>c!==el&&node.contains(c));
   function selected(el){
     for(let n=el;n&&n!==document.body&&alone(n,el);n=n.parentElement){
       const aria=n.getAttribute('aria-checked')??n.getAttribute('aria-selected')??n.getAttribute('aria-pressed');
@@ -167,6 +168,7 @@ export async function pageCommand(cmd) {
   return done({origin,title:text(document.title),text:lines.join('\n').slice(0,6000),
     links:links.map(({origin,label},i)=>({ref:i+1,origin,label})),hasSearch:!!searchBase(),
     productId:product?productId:null,variants,quantity,canAdd,
-    diag:{linksSkipped:skipped,addButtons:actions.length,variantsReady:ready,quantityInputs:quantities.length},
+    diag:{linksSkipped:skipped,addButtons:actions.length,variantsReady:ready,quantityInputs:quantities.length,
+      optionShape:options.slice(0,2).map(el=>{const out=[];for(let n=el,i=0;n&&n!==document.body&&i<4;n=n.parentElement,i++)out.push([n.tagName,String(n.className).slice(0,90),n.getAttribute('aria-checked')??n.getAttribute('aria-selected')]);return out;})},
     _private:{href:location.href,form:searchBase()?.url.pathname??null,searchOrigin:searchBase()?.url.origin??null,links,productId,signature,canAdd}});
 }

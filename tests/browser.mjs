@@ -27,7 +27,7 @@ const pages={
 const plain='<title>Plain</title><a href="/item.htm?id=123">Demo cable 27人付款</a><a href="/item.htm?id=124">Demo hub 1万+人付款</a><a href="/item.htm?id=125">立即付款</a><input type=number value=1><button id=add onclick="this.dataset.count=Number(this.dataset.count||0)+1">加入购物车</button><button id=pay>立即购买</button>';
 // 规格按钮里套一层文字节点、选中标记在外层，两组规格各选一个才算就绪（真实淘宝页面的结构）。
 const pick="this.parentElement.querySelectorAll('.valueItem--x').forEach(e=>e.classList.remove('isSelected--z'));this.classList.add('isSelected--z')";
-const opt=t=>'<div class="valueItem--x" onclick="'+pick+'"><span class="valueItemText--y">'+t+'</span></div>';
+const opt=t=>'<div class="valueItem--x" onclick="'+pick+'"><img class="valueItemImg--i" alt="" width=8 height=8 src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="><span class="valueItemText--y">'+t+'</span></div>';
 const nested='<title>Nested</title><div class=row>'+opt('公头 30厘米')+opt('母头 30厘米')+'</div><div class=row>'+opt('黑色')+opt('白色')+'</div><input type=number value=1><button id=add onclick="this.dataset.count=Number(this.dataset.count||0)+1">加入购物车</button>';
 async function call(name,args={},blocked=false){
   const reply=await client.callTool({name,arguments:args});
