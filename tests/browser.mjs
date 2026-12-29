@@ -25,6 +25,10 @@ const pages={
 };
 // 无规格商品页：带销量文字的同站链接应保留，真正的支付链接仍被挡住。
 const plain='<title>Plain</title><a href="/item.htm?id=123">Demo cable 27人付款</a><a href="/item.htm?id=124">Demo hub 1万+人付款</a><a href="/item.htm?id=125">立即付款</a><input type=number value=1><button id=add onclick="this.dataset.count=Number(this.dataset.count||0)+1">加入购物车</button><button id=pay>立即购买</button>';
+// 规格按钮里套一层文字节点、选中标记在外层，两组规格各选一个才算就绪（真实淘宝页面的结构）。
+const pick="this.parentElement.querySelectorAll('.valueItem--x').forEach(e=>e.classList.remove('isSelected--z'));this.classList.add('isSelected--z')";
+const opt=t=>'<div class="valueItem--x" onclick="'+pick+'"><span class="valueItemText--y">'+t+'</span></div>';
+const nested='<title>Nested</title><div class=row>'+opt('公头 30厘米')+opt('母头 30厘米')+'</div><div class=row>'+opt('黑色')+opt('白色')+'</div><input type=number value=1><button id=add onclick="this.dataset.count=Number(this.dataset.count||0)+1">加入购物车</button>';
 async function call(name,args={},blocked=false){
   const reply=await client.callTool({name,arguments:args});
   const result=JSON.parse(reply.content[0].text);
@@ -51,7 +55,8 @@ try{
   await context.route('**/*',route=>{
     const url=new URL(route.request().url());
     if(url.protocol==='chrome-extension:')return route.continue();
-    const body=url.origin===item&&url.searchParams.get('id')==='777'?plain:pages[url.origin];
+    const id=url.origin===item?url.searchParams.get('id'):null;
+    const body=id==='777'?plain:id==='778'?nested:pages[url.origin];
     return body?route.fulfill({contentType:'text/html; charset=utf-8',body}):route.abort();
   });
   const worker=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker');
@@ -141,6 +146,20 @@ try{
   await call('site_add_to_cart',act(r,{productId:'777'}));
   assert.equal(await main.locator('#add').getAttribute('data-count'),'1');
   assert.equal(await main.locator('#pay').getAttribute('data-clicked'),null);
+  await main.goto(item+'/item.htm?id=778');
+  r=await scan();
+  assert.equal(r.variants.length,4);
+  assert.equal(r.canAdd,false,'no option chosen yet');
+  await call('site_variant',act(r,{ref:1}));
+  r=await scan();
+  assert.deepEqual(r.variants.map(v=>v.selected),[true,false,false,false],'selection mark on the outer element is seen');
+  assert.equal(r.canAdd,false,'second option group still unchosen');
+  await call('site_variant',act(r,{ref:4}));
+  r=await scan();
+  assert.deepEqual(r.variants.map(v=>v.selected),[true,false,false,true]);
+  assert.equal(r.canAdd,true);
+  await call('site_add_to_cart',act(r,{productId:'778'}));
+  assert.equal(await main.locator('#add').getAttribute('data-count'),'1');
   await main.goto(item+'/item.htm?id=123');
   console.log('SKU selection, 61-option block, quantity drift, concurrent add once, no checkout OK');
   await main.evaluate(()=>{document.body.insertAdjacentHTML('beforeend','<p>'+'a'.repeat(3000)+'</p><dialog open>请完成验证</dialog>')});

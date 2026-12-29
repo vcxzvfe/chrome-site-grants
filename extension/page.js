@@ -105,17 +105,30 @@ export async function pageCommand(cmd) {
   const candidates=writable?all(selector).filter(el=>!el.querySelector(selector)):[];
   const filtered=candidates.filter(el=>!el.closest('a,form,[disabled],[aria-disabled=true]') && tag(el) && !danger.test(tag(el)) && tag(el).length<110 && !/disabled|soldout/i.test(el.className));
   const options=filtered.slice(0,60);
+  // 真实页面上识别到的常是规格按钮里的文字节点，选中标记在它外层。
+  // 一个选项的范围 = 从它往上、还不包含其他选项的那几层；再往上一层就是它所在的规格组。
+  const alone=(node,el)=>!candidates.some(c=>c!==el&&node.contains(c));
   function selected(el){
-    const aria=el.getAttribute('aria-checked')??el.getAttribute('aria-selected')??el.getAttribute('aria-pressed');
-    if(aria!==null)return aria==='true';
-    if('checked' in el)return el.checked;
-    return /(?:^|[\s_-])(?:is)?(?:selected|checked|active)(?:$|[_\s-])/i.test(el.className);
+    for(let n=el;n&&n!==document.body&&alone(n,el);n=n.parentElement){
+      const aria=n.getAttribute('aria-checked')??n.getAttribute('aria-selected')??n.getAttribute('aria-pressed');
+      if(aria!==null)return aria==='true';
+      if('checked' in n && n.checked)return true;
+      if(/(?:^|[\s_-])(?:is)?(?:selected|checked|active)(?:$|[_\s-])/i.test(String(n.className)))return true;
+    }
+    return false;
+  }
+  function groupOf(el){
+    const marked=el.closest('[role=radiogroup],[data-sku-group]');
+    if(marked)return marked;
+    let n=el;
+    while(n.parentElement&&n.parentElement!==document.body&&alone(n.parentElement,el))n=n.parentElement;
+    return n.parentElement??n;
   }
   const variants=options.map((el,i)=>({ref:i+1,label:text(tag(el)),selected:selected(el),inView:V(el)}));
-  const groups=new Set(options.map(el=>el.closest('[role=radiogroup],[data-sku-group]')??el.parentElement));
+  const groups=new Set(options.map(groupOf));
   const chosen=new Map();
   for(const el of options.filter(selected)){
-    const group=el.closest('[role=radiogroup],[data-sku-group]')??el.parentElement;
+    const group=groupOf(el);
     chosen.set(group,(chosen.get(group)??0)+1);
   }
   // 页面上识别不到任何规格选项时视为无规格商品。站点自己仍会拦下未选规格的加购，加购后必须核对购物车。
