@@ -23,6 +23,8 @@ const pages={
   [search]:'<title>Catalog</title><form role=search action=/search><input type=search name=q></form><a href="'+item+'/item.htm?id=123">Demo module</a><a href="https://other.test/">private</a><a href="/checkout">forbidden</a><span data-private>DO_NOT_SHARE</span>',
   [item]:'<title>Demo</title><div role=radiogroup><button data-sku-id="demo" aria-checked="false" onclick="this.setAttribute(\'aria-checked\',\'true\')">2-pin</button></div><input type=number value=2><button id=add onclick="this.dataset.count=Number(this.dataset.count||0)+1">加入购物车</button><button id=pay onclick="this.dataset.clicked=1">立即购买</button>'
 };
+// 无规格商品页：带销量文字的同站链接应保留，真正的支付链接仍被挡住。
+const plain='<title>Plain</title><a href="/item.htm?id=123">Demo cable 27人付款</a><a href="/item.htm?id=124">Demo hub 1万+人付款</a><a href="/item.htm?id=125">立即付款</a><input type=number value=1><button id=add onclick="this.dataset.count=Number(this.dataset.count||0)+1">加入购物车</button><button id=pay>立即购买</button>';
 async function call(name,args={},blocked=false){
   const reply=await client.callTool({name,arguments:args});
   const result=JSON.parse(reply.content[0].text);
@@ -49,7 +51,8 @@ try{
   await context.route('**/*',route=>{
     const url=new URL(route.request().url());
     if(url.protocol==='chrome-extension:')return route.continue();
-    return pages[url.origin]?route.fulfill({contentType:'text/html; charset=utf-8',body:pages[url.origin]}):route.abort();
+    const body=url.origin===item&&url.searchParams.get('id')==='777'?plain:pages[url.origin];
+    return body?route.fulfill({contentType:'text/html; charset=utf-8',body}):route.abort();
   });
   const worker=context.serviceWorkers()[0]??await context.waitForEvent('serviceworker');
   assert.ok(worker.url().startsWith('chrome-extension://'+id+'/'));
@@ -129,6 +132,16 @@ try{
   await call('site_add_to_cart',act(r,{productId:'123'}),true);
   assert.equal(await main.locator('#add').getAttribute('data-count'),'1');
   assert.equal(await main.locator('#pay').getAttribute('data-clicked'),null);
+  // 回归：真实淘宝页面上遇到的两种情况（2026-12-30）。
+  await main.goto(item+'/item.htm?id=777');
+  r=await scan();
+  assert.deepEqual(r.variants,[],'no SKU options on this page');
+  assert.equal(r.canAdd,true,'a product without SKU options can be added');
+  assert.deepEqual(r.links.map(l=>l.label),['Demo cable 27人付款','Demo hub 1万+人付款'],'sales counts are not payment actions; a real pay link stays blocked');
+  await call('site_add_to_cart',act(r,{productId:'777'}));
+  assert.equal(await main.locator('#add').getAttribute('data-count'),'1');
+  assert.equal(await main.locator('#pay').getAttribute('data-clicked'),null);
+  await main.goto(item+'/item.htm?id=123');
   console.log('SKU selection, 61-option block, quantity drift, concurrent add once, no checkout OK');
   await main.evaluate(()=>{document.body.insertAdjacentHTML('beforeend','<p>'+'a'.repeat(3000)+'</p><dialog open>请完成验证</dialog>')});
   await call('site_read',{tabId},true);

@@ -50,6 +50,8 @@ export async function pageCommand(cmd) {
   const product=shop && /^\/(?:item|detail)\.htm$/.test(location.pathname) && /^\d{1,24}$/.test(productId||'');
   const writable=mode==='cart' && product;
   const danger=/立即购买|立刻购买|购买并|立即支付|下单|结算|付款|登录|注册|删除|签约|订阅|开通|转账|取消订单|checkout|buy now|purchase|subscribe|sign in|delete|log out/i;
+  // 商品卡片上的销量（如「27人付款」「1万+人付款」）只是说明文字，不是支付操作。
+  const risky=label=>danger.test(String(label).replace(/\d[\d.,]*\s*万?\+?\s*人已?付款/g,''));
   const search= list('input[type="search"],form[role="search"] input[name="q"],input#q[name="q"],input[placeholder*="搜索"],input[placeholder*="搜宝贝"]')
     .find(el=>!el.disabled && !el.readOnly && ['text','search'].includes(el.type));
   function searchBase() {
@@ -80,14 +82,18 @@ export async function pageCommand(cmd) {
     return go(target.url);
   }
   const links=[];
+  // 只含计数，不含地址或文字：真实页面上链接被哪条规则滤掉，便于排查。
+  const skipped={unsafe:0,risky:0,offsite:0};
   for(const el of list('a[href]')){
     if(links.length>=60)break;
     if(el.hasAttribute('download') || el.closest('form,[contenteditable]')) continue;
     let u;
     try{u=new URL(el.href);}catch{continue;}
     const label=tag(el);
-    if(!safeURL(u)||!label||danger.test(label)||u.href===location.href||u.href.length>2048)continue;
-    if(u.origin!==origin && !(cmd.products.includes(u.origin)&&/^\/(?:item|detail)\.htm$/.test(u.pathname)&&/^\d{1,24}$/.test(u.searchParams.get('id')||''))) continue;
+    if(!label||u.href===location.href||u.href.length>2048)continue;
+    if(!safeURL(u)){skipped.unsafe++;continue;}
+    if(risky(label)){skipped.risky++;continue;}
+    if(u.origin!==origin && !(cmd.products.includes(u.origin)&&/^\/(?:item|detail)\.htm$/.test(u.pathname)&&/^\d{1,24}$/.test(u.searchParams.get('id')||''))){skipped.offsite++;continue;}
     links.push({url:u.href,label:text(label),origin:u.origin});
   }
   if(tool==='site_follow'){
@@ -112,8 +118,9 @@ export async function pageCommand(cmd) {
     const group=el.closest('[role=radiogroup],[data-sku-group]')??el.parentElement;
     chosen.set(group,(chosen.get(group)??0)+1);
   }
-  const ready=options.length>0 && filtered.length<=60 && !candidates.some(el=>selected(el)&&!options.includes(el)) &&
-    [...groups].every(group=>chosen.get(group)===1);
+  // 页面上识别不到任何规格选项时视为无规格商品。站点自己仍会拦下未选规格的加购，加购后必须核对购物车。
+  const ready=candidates.length===0 || (options.length>0 && filtered.length<=60 && !candidates.some(el=>selected(el)&&!options.includes(el)) &&
+    [...groups].every(group=>chosen.get(group)===1));
   const quantities=writable?all('input[type="number"],input[class*="amount" i],input[class*="count" i],input[name="quantity"],[class*="quantity" i] input,[class*="count" i] input,[class*="amount" i] input').filter(el=>['text','number','tel'].includes(el.type)):[];
   const quantity=quantities.length===1 && /^[1-9]\d{0,2}$/.test(quantities[0].value)?Number(quantities[0].value):null;
   const actions= writable ? list('button,[role=button],a#J_LinkBasket,[class*="addToCart" i],[class*="addCart" i],#J_LinkBasket')
@@ -147,5 +154,6 @@ export async function pageCommand(cmd) {
   return done({origin,title:text(document.title),text:lines.join('\n').slice(0,6000),
     links:links.map(({origin,label},i)=>({ref:i+1,origin,label})),hasSearch:!!searchBase(),
     productId:product?productId:null,variants,quantity,canAdd,
+    diag:{linksSkipped:skipped,addButtons:actions.length,variantsReady:ready,quantityInputs:quantities.length},
     _private:{href:location.href,form:searchBase()?.url.pathname??null,searchOrigin:searchBase()?.url.origin??null,links,productId,signature,canAdd}});
 }
